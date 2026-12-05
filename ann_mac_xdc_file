@@ -1,0 +1,68 @@
+## ==========================================
+## ZEDBOARD REV D - ANN MAC PROJECT
+## ==========================================
+
+## 1. CLOCK - 100 MHz
+set_property PACKAGE_PIN Y9 [get_ports clk]
+set_property IOSTANDARD LVCMOS33 [get_ports clk]
+create_clock -period 10.000 -name sys_clk [get_ports clk]
+
+
+## 2. RESET BUTTON - BTNC
+set_property PACKAGE_PIN P16 [get_ports reset]
+
+
+## 3. CAPTURE A - BTNU
+set_property PACKAGE_PIN T18 [get_ports capture_a]
+
+
+## 4. CAPTURE B - BTNL
+set_property PACKAGE_PIN N15 [get_ports capture_b]
+
+
+## 5. MAC ENABLE - BTND
+set_property PACKAGE_PIN R16 [get_ports en]
+
+
+## 6. DISPLAY SELECTION - BTNR
+set_property PACKAGE_PIN R18 [get_ports display_button]
+
+
+## 7. SLIDE SWITCHES - SW0 TO SW7
+
+set_property PACKAGE_PIN F22 [get_ports {sw[0]}]
+set_property PACKAGE_PIN G22 [get_ports {sw[1]}]
+set_property PACKAGE_PIN H22 [get_ports {sw[2]}]
+set_property PACKAGE_PIN F21 [get_ports {sw[3]}]
+set_property PACKAGE_PIN H19 [get_ports {sw[4]}]
+set_property PACKAGE_PIN H18 [get_ports {sw[5]}]
+set_property PACKAGE_PIN H17 [get_ports {sw[6]}]
+set_property PACKAGE_PIN M15 [get_ports {sw[7]}]
+
+
+## 8. LED OUTPUTS - LED0 TO LED7
+
+set_property PACKAGE_PIN T22 [get_ports {led[0]}]
+set_property PACKAGE_PIN T21 [get_ports {led[1]}]
+set_property PACKAGE_PIN U22 [get_ports {led[2]}]
+set_property PACKAGE_PIN U21 [get_ports {led[3]}]
+set_property PACKAGE_PIN V22 [get_ports {led[4]}]
+set_property PACKAGE_PIN W22 [get_ports {led[5]}]
+set_property PACKAGE_PIN U19 [get_ports {led[6]}]
+set_property PACKAGE_PIN U14 [get_ports {led[7]}]
+
+
+## 9. I/O STANDARDS
+
+## Bank 33 - LEDs
+set_property IOSTANDARD LVCMOS33 [get_ports {led[*]}]
+
+## Bank 34 - Push buttons
+set_property IOSTANDARD LVCMOS18 [get_ports {reset}]
+set_property IOSTANDARD LVCMOS18 [get_ports {capture_a}]
+set_property IOSTANDARD LVCMOS18 [get_ports {capture_b}]
+set_property IOSTANDARD LVCMOS18 [get_ports {en}]
+set_property IOSTANDARD LVCMOS18 [get_ports {display_button}]
+
+## Bank 35 - Switches
+set_property IOSTANDARD LVCMOS18 [get_ports {sw[*]}]
