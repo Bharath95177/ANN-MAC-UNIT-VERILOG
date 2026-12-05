@@ -1,0 +1,125 @@
+
+module ann_mac_zedboar(
+    input clk,
+    input reset,
+    input capture_a,
+    input capture_b,
+    input en,
+    input display_button,
+    input [7:0] sw,
+    output [7:0] led
+);
+
+    reg [7:0] input_A;
+    reg [7:0] input_B;
+    reg display_select;
+
+    wire pulse_A;
+    wire pulse_B;
+    wire pulse_en;
+    wire pulse_display;
+
+    wire [15:0] acc;
+    wire [7:0] y;
+
+    // Button pulse generators
+    button_pulse btnA (
+        .clk(clk), .reset(reset),
+        .btn(capture_a), .pulse(pulse_A)
+    );
+
+    button_pulse btnB (
+        .clk(clk), .reset(reset),
+        .btn(capture_b), .pulse(pulse_B)
+    );
+
+    button_pulse btnEN (
+        .clk(clk), .reset(reset),
+        .btn(en), .pulse(pulse_en)
+    );
+
+    button_pulse btnDisplay (
+        .clk(clk), .reset(reset),
+        .btn(display_button), .pulse(pulse_display)
+    );
+
+    // Capture A and B
+    always @(posedge clk) begin
+        if (reset) begin
+            input_A <= 8'd0;
+            input_B <= 8'd0;
+        end
+        else begin
+            if (pulse_A)
+                input_A <= sw;
+
+            if (pulse_B)
+                input_B <= sw;
+        end
+    end
+
+    // Display selection
+    always @(posedge clk) begin
+        if (reset)
+            display_select <= 1'b0;
+        else if (pulse_display)
+            display_select <= ~display_select;
+    end
+
+    // ANN MAC
+    ann_mac uut (
+        .clk(clk),
+        .reset(reset),
+        .en(pulse_en),
+        .A(input_A),
+        .B(input_B),
+        .acc(acc),
+        .y(y)
+    );
+
+    // Complete 16-bit accumulator display
+    assign led = display_select ?
+                 acc[15:8] :
+                 acc[7:0];
+
+endmodule
+
+
+module button_pulse(
+    input clk,
+    input reset,
+    input btn,
+    output pulse
+);
+
+    reg [1:0] sync;
+    reg [19:0] count;
+    reg stable;
+    reg previous;
+
+    always @(posedge clk) begin
+        if (reset) begin
+            sync <= 2'b00;
+            count <= 20'd0;
+            stable <= 1'b0;
+            previous <= 1'b0;
+        end
+        else begin
+            sync <= {sync[0], btn};
+
+            if (sync[1] == stable)
+                count <= 20'd0;
+            else if (count == 20'd999999) begin
+                stable <= sync[1];
+                count <= 20'd0;
+            end
+            else
+                count <= count + 1'b1;
+
+            previous <= stable;
+        end
+    end
+
+    assign pulse = stable & ~previous;
+
+endmodule
